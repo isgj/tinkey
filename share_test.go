@@ -49,8 +49,8 @@ func TestWriteKeyHandleRefusesExistingOutput(t *testing.T) {
 	}
 	opts := &cliOpts{out: out, outFormat: "json"}
 
-	wantNoError(t, writeKeyHandle(opts, source, &plainText{}))
-	wantErrContains(t, writeKeyHandle(opts, source, &plainText{}), "error opening output file")
+	wantNoError(t, writeKeyHandle(opts, source, nil))
+	wantErrContains(t, writeKeyHandle(opts, source, nil), "error opening output file")
 }
 
 func TestStandardStreamFallbacks(t *testing.T) {
@@ -78,24 +78,22 @@ func TestReadKeyHandleRejectsFormatMismatch(t *testing.T) {
 	if err != nil {
 		t.Fatalf("keyset.NewHandle() error: %v", err)
 	}
-	masterAEAD := &plainText{}
-
-	if err := writeKeyHandle(&cliOpts{out: jsonFile, outFormat: "json"}, source, masterAEAD); err != nil {
+	if err := writeKeyHandle(&cliOpts{out: jsonFile, outFormat: "json"}, source, nil); err != nil {
 		t.Fatalf("writeKeyHandle() error: %v", err)
 	}
-	if err := writeKeyHandle(&cliOpts{out: binaryFile, outFormat: "binary"}, source, masterAEAD); err != nil {
+	if err := writeKeyHandle(&cliOpts{out: binaryFile, outFormat: "binary"}, source, nil); err != nil {
 		t.Fatalf("writeKeyHandle() error: %v", err)
 	}
 
 	// JSON data parsed as binary.
-	if _, err := readKeyHandle(&cliOpts{in: jsonFile, inFormat: "binary"}, masterAEAD); err == nil {
+	if _, err := readKeyHandle(&cliOpts{in: jsonFile, inFormat: "binary"}, nil); err == nil {
 		t.Error("reading JSON data as binary succeeded, want an error")
 	} else if !strings.Contains(err.Error(), "failed to read keyset") {
 		t.Errorf("reading JSON data as binary = %q, want error containing %q", err, "failed to read keyset")
 	}
 
 	// Binary data parsed as JSON.
-	if _, err := readKeyHandle(&cliOpts{in: binaryFile, inFormat: "json"}, masterAEAD); err == nil {
+	if _, err := readKeyHandle(&cliOpts{in: binaryFile, inFormat: "json"}, nil); err == nil {
 		t.Error("reading binary data as JSON succeeded, want an error")
 	} else if !strings.Contains(err.Error(), "failed to read keyset") {
 		t.Errorf("reading binary data as JSON = %q, want error containing %q", err, "failed to read keyset")
@@ -120,7 +118,7 @@ func TestReadKeyHandleRefusesMissingInputFile(t *testing.T) {
 	dir := t.TempDir()
 	missing := filepath.Join(dir, "missing.keyset")
 
-	_, err := readKeyHandle(&cliOpts{in: missing, inFormat: "json"}, &plainText{})
+	_, err := readKeyHandle(&cliOpts{in: missing, inFormat: "json"}, nil)
 	wantErrContains(t, err, "error opening input file: open")
 }
 

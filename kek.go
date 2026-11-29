@@ -13,9 +13,15 @@ import (
 	"google.golang.org/api/option"
 )
 
+// getKEK returns the AEAD used to encrypt keysets at rest, or nil when no
+// master key is configured. A nil AEAD means the keyset is handled in
+// cleartext; callers must use insecurecleartextkeyset for reading and writing
+// in that case. Passing a non-nil AEAD (even a pass-through one) makes Tink
+// take the encrypted keyset path and emit an EncryptedKeyset proto instead of
+// a bare Keyset.
 func getKEK(masterKeyURI, credentialPath string) (tink.AEAD, error) {
 	if masterKeyURI == "" {
-		return &plainText{}, nil
+		return nil, nil
 	}
 
 	kmsClient, err := getKMSClient(masterKeyURI, credentialPath)
@@ -48,17 +54,4 @@ func getKMSClient(uri, credPath string) (registry.KMSClient, error) {
 	}
 
 	return nil, fmt.Errorf("unsupported KMS provider for URI: %s", uri)
-}
-
-type plainText struct{}
-
-func (p *plainText) Encrypt(plaintext, associatedData []byte) ([]byte, error) {
-	return plaintext, nil
-}
-
-func (p *plainText) Decrypt(ciphertext, associatedData []byte) ([]byte, error) {
-	if ciphertext == nil {
-		return nil, fmt.Errorf("ciphertext is nil")
-	}
-	return ciphertext, nil
 }

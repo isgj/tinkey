@@ -214,7 +214,7 @@ func TestCreateKeysetCommandRunCreatesKeyset(t *testing.T) {
 
 	wantNoError(t, cmd.Run(context.Background(), []string{"create-keyset", "--out", out}))
 
-	kh := readKeysetFile(t, out, "json", &plainText{})
+	kh := readKeysetFile(t, out, "json", nil)
 	if kh.Len() != 1 {
 		t.Fatalf("created keyset has %d keys, want 1", kh.Len())
 	}

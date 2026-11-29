@@ -7,6 +7,7 @@ import (
 
 	"github.com/urfave/cli/v3"
 
+	"github.com/tink-crypto/tink-go/v2/insecurecleartextkeyset"
 	"github.com/tink-crypto/tink-go/v2/keyset"
 	"github.com/tink-crypto/tink-go/v2/tink"
 )
@@ -150,6 +151,18 @@ func writeKeyHandle(opts *cliOpts, kh *keyset.Handle, masterAEAD tink.AEAD) erro
 		w = keyset.NewBinaryWriter(f)
 	}
 
+	if masterAEAD == nil {
+		// No master key: write a bare, cleartext Keyset so standard Tink
+		// readers (and other tinkey commands) can import it. Using a
+		// pass-through AEAD with kh.Write would instead produce an
+		// EncryptedKeyset proto wrapping the keyset.
+		fmt.Fprintln(os.Stderr, "warning: no master key specified; writing keyset in cleartext")
+		if err := insecurecleartextkeyset.Write(kh, w); err != nil {
+			return fmt.Errorf("failed to write keyset: %v", err)
+		}
+		return nil
+	}
+
 	if err := kh.Write(w, masterAEAD); err != nil {
 		return fmt.Errorf("failed to write keyset: %v", err)
 	}
@@ -169,6 +182,14 @@ func readKeyHandle(opts *cliOpts, masterAEAD tink.AEAD) (*keyset.Handle, error) 
 		r = keyset.NewJSONReader(f)
 	} else {
 		r = keyset.NewBinaryReader(f)
+	}
+
+	if masterAEAD == nil {
+		kh, err := insecurecleartextkeyset.Read(r)
+		if err != nil {
+			return nil, fmt.Errorf("failed to read keyset: %v", err)
+		}
+		return kh, nil
 	}
 
 	kh, err := keyset.Read(r, masterAEAD)

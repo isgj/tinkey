@@ -16,7 +16,7 @@ type keysetVariant struct {
 	name         string
 	masterKeyURI string
 	// masterAEAD mirrors what getKEK(masterKeyURI, "") returns and is used to
-	// read and write files directly in tests.
+	// read and write files directly in tests. nil means cleartext.
 	masterAEAD tink.AEAD
 }
 
@@ -42,7 +42,7 @@ func masterKeyVariants(t *testing.T) []keysetVariant {
 
 	uri, aead := newFakeMasterKey(t)
 	return []keysetVariant{
-		{name: "cleartext", masterKeyURI: "", masterAEAD: &plainText{}},
+		{name: "cleartext", masterKeyURI: "", masterAEAD: nil},
 		{name: "fake-kms", masterKeyURI: uri, masterAEAD: aead},
 	}
 }
