@@ -6,31 +6,11 @@ import (
 	"testing"
 )
 
-func TestPlainTextPassthroughAEAD(t *testing.T) {
-	aead := &plainText{}
-
-	ct, err := aead.Encrypt([]byte("plaintext"), []byte("ad"))
-	wantNoError(t, err)
-	if !bytes.Equal(ct, []byte("plaintext")) {
-		t.Errorf("Encrypt() = %q, want it passed through unchanged", ct)
-	}
-
-	got, err := aead.Decrypt(ct, []byte("ad"))
-	wantNoError(t, err)
-	if !bytes.Equal(got, []byte("plaintext")) {
-		t.Errorf("Decrypt() = %q, want it passed through unchanged", got)
-	}
-
-	if _, err := aead.Decrypt(nil, nil); err == nil || !strings.Contains(err.Error(), "ciphertext is nil") {
-		t.Errorf("Decrypt(nil) = %v, want an error about nil ciphertext", err)
-	}
-}
-
-func TestGetKEKWithoutMasterKeyURIReturnsPlainTextAEAD(t *testing.T) {
+func TestGetKEKWithoutMasterKeyURIReturnsNilAEAD(t *testing.T) {
 	aead, err := getKEK("", "")
 	wantNoError(t, err)
-	if _, ok := aead.(*plainText); !ok {
-		t.Errorf("getKEK() = %T, want *plainText", aead)
+	if aead != nil {
+		t.Errorf("getKEK() = %T, want nil AEAD so callers use the cleartext path", aead)
 	}
 }
 

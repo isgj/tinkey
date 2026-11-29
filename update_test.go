@@ -102,7 +102,7 @@ func TestAddKeyConvertsOutputFormat(t *testing.T) {
 func TestAddKeyWithEmptyTemplateCannotPanic(t *testing.T) {
 	dir := t.TempDir()
 	base := createKeysetFile(t, filepath.Join(dir, "base.json"), "AES128_GCM",
-		keysetVariant{name: "cleartext", masterKeyURI: "", masterAEAD: &plainText{}})
+		keysetVariant{name: "cleartext", masterKeyURI: "", masterAEAD: nil})
 
 	out := filepath.Join(dir, "out.json")
 	err := addKey(&cliOpts{in: base, inFormat: "json", out: out, outFormat: "json"})
@@ -186,7 +186,7 @@ func TestDeleteKeyRefusesPrimary(t *testing.T) {
 func TestDeleteKeyRefusesUnknownKeyID(t *testing.T) {
 	dir := t.TempDir()
 	_, secondary, _, _ := createTwoKeyKeyset(t, dir,
-		keysetVariant{name: "cleartext", masterKeyURI: "", masterAEAD: &plainText{}})
+		keysetVariant{name: "cleartext", masterKeyURI: "", masterAEAD: nil})
 
 	out := filepath.Join(dir, "deleted.json")
 	opts := &cliOpts{
@@ -335,7 +335,7 @@ func TestPromoteKeyPromotesSecondaryKey(t *testing.T) {
 func TestPromoteKeyRefusesDisabledKey(t *testing.T) {
 	dir := t.TempDir()
 	_, secondary, _, secondaryID := createTwoKeyKeyset(t, dir,
-		keysetVariant{name: "cleartext", masterKeyURI: "", masterAEAD: &plainText{}})
+		keysetVariant{name: "cleartext", masterKeyURI: "", masterAEAD: nil})
 
 	disabled := filepath.Join(dir, "disabled.json")
 	disableOpts := &cliOpts{

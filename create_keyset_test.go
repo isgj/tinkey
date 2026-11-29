@@ -111,7 +111,7 @@ func TestCreatePublicKeysetFromAsymmetricKeyset(t *testing.T) {
 func TestCreatePublicKeysetRefusesSymmetricKeyset(t *testing.T) {
 	dir := t.TempDir()
 	base := createKeysetFile(t, filepath.Join(dir, "symmetric.json"), "AES128_GCM",
-		keysetVariant{name: "cleartext", masterKeyURI: "", masterAEAD: &plainText{}})
+		keysetVariant{name: "cleartext", masterKeyURI: "", masterAEAD: nil})
 
 	pub := filepath.Join(dir, "public.json")
 	opts := &cliOpts{in: base, inFormat: "json", out: pub, outFormat: "json"}
